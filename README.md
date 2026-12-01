@@ -2,10 +2,9 @@
 
 A multilingual directory of browser tools and games.
 
-- [GitHub edition](https://fionviber.github.io/)
 - [Cloudflare edition](https://fionviber.pages.dev/)
 
-Both editions use the same source. Their project launch URLs are selected during the build.
+Project launch URLs are selected during the build.
 
 ## Structure
 
