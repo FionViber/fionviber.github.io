@@ -1,0 +1,71 @@
+
+.masthead{background:#e6f0f8;border-top:0;border-bottom:1px solid #c9d8e4}
+.mast-inner{display:flex;align-items:center;justify-content:space-between;min-height:66px;padding-block:8px;gap:10px;flex-wrap:nowrap}
+.brand-group{min-width:0}
+.brand-name{font-size:clamp(17px,4.8vw,28px);font-weight:720;letter-spacing:-.035em;line-height:1.15;white-space:nowrap;color:#172b3a}
+.language-control{flex:0 0 auto;min-width:0}
+.main-nav{background:transparent;color:var(--heading);border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;justify-content:center;gap:4px;flex-wrap:nowrap}
+.nav-inner a{color:var(--heading);background:transparent;min-height:44px;border:0}
+.nav-inner a:hover{color:var(--navy);background:#dae7f1;transform:none}
+.nav-inner a[aria-current=page]{color:var(--navy);background:transparent;box-shadow:inset 0 -2px var(--blue)}
+body:is([data-page=home],[data-page=about]) .prose{text-align:center}
+body[data-page=home] .prose .search-form{margin-inline:auto}
+main .search-form{display:flex;position:static;min-width:0;width:min(100%,32rem);margin:1.4rem auto 0;justify-self:auto}
+main .search-form input[type=search]{min-width:0;width:auto;flex:1}
+[data-fv-material] .project-card,[data-fv-material] .project-card:hover,[data-fv-material] .project-card:focus-within{box-shadow:none;transform:none}
+[data-fv-material] .card-button,[data-fv-material] .card-button:hover,[data-fv-material] .card-button:focus-visible,.card-button:active{transform:none;box-shadow:none}
+.project-card a:focus-visible,.main-nav a:focus-visible{outline:2px solid var(--link);outline-offset:0}
+@media(max-width:620px){.mast-inner{min-height:58px;padding-block:6px}.language-control .asq-picker-trigger{min-width:0;padding-inline:8px}.nav-inner{gap:0}.nav-inner a{padding-inline:clamp(3px,1.8vw,12px)}main .search-form{display:flex}}
+@media(max-width:360px){.mast-inner .asq-picker-trigger .nav-icon:first-child{display:none}.brand-name{font-size:17px}.nav-inner .icon{width:15px;height:15px}}
+
+@font-face {
+  font-family: "Collection Han SC";
+  src: url("./fonts/collection-han-cn-ae4318820f.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 250 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Han Sans CN VF";
+  src: url("./fonts/source-han-sans-cn-f971e3bff4.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 250 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Collection Han TC";
+  src: url("./fonts/collection-han-tw-50108ac957.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 250 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Han Sans TW VF";
+  src: url("./fonts/source-han-sans-tw-02d13bf72b.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 250 900;
+  font-display: swap;
+}
+
+body:is([data-page="home"], [data-page="tool"], [data-page="game"], [data-page="about"]) {
+  --font: "Collection Han SC", "Source Han Sans CN VF", sans-serif;
+  font-family: var(--font);
+}
+body:is([data-page="home"], [data-page="tool"], [data-page="game"], [data-page="about"]):is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK)),
+body:is([data-page="home"], [data-page="tool"], [data-page="game"], [data-page="about"]) [lang|="zh-Hant"] {
+  --font: "Collection Han TC", "Source Han Sans TW VF", sans-serif;
+  font-family: var(--font);
+}
+body:is([data-page="home"], [data-page="tool"], [data-page="game"], [data-page="about"]) [lang|="zh-Hans"] {
+  --font: "Collection Han SC", "Source Han Sans CN VF", sans-serif;
+  font-family: var(--font);
+}
+
+@media (max-width: 420px) {
+  .mast-inner { gap: 6px; }
+  .mast-inner .language-control { inline-size: max-content; max-inline-size: 48%; }
+  .language-control select { inline-size: auto; max-inline-size: 100%; }
+  .mast-inner .asq-picker-trigger { inline-size: auto; max-inline-size: 100%; }
+  .mast-inner .brand-name { white-space: normal; overflow-wrap: normal; text-wrap: balance; }
+}

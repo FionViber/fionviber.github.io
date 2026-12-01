@@ -1,0 +1,66 @@
+:where([data-fv-material]) {
+  --fv-md1-standard: cubic-bezier(.4, 0, .2, 1);
+  --fv-md1-enter: cubic-bezier(0, 0, .2, 1);
+  --fv-md1-raised: 0 2px 2px rgb(0 0 0 / 14%), 0 3px 1px -2px rgb(0 0 0 / 20%), 0 1px 5px rgb(0 0 0 / 12%);
+  --fv-md1-pressed: 0 4px 5px rgb(0 0 0 / 14%), 0 1px 10px rgb(0 0 0 / 12%), 0 2px 4px -1px rgb(0 0 0 / 20%);
+}
+
+[data-fv-material] :where(.btn:not(.btn-secondary), .button-primary, [data-fv-raised]) {
+  box-shadow: var(--fv-md1-raised);
+  transition: background-color 150ms var(--fv-md1-standard), box-shadow 150ms var(--fv-md1-standard);
+}
+
+[data-fv-material] :where(.btn:not(.btn-secondary), .button-primary, [data-fv-raised]):active:not(:disabled) {
+  box-shadow: var(--fv-md1-pressed);
+}
+
+[data-fv-material] :where(button, .btn, .button, [data-fv-ink]):active:not(:disabled) {
+  background-image: linear-gradient(rgb(80 112 140 / 12%), rgb(80 112 140 / 12%));
+}
+
+[data-fv-material] .fv-ink-host {
+  position: relative;
+}
+
+.fv-ink-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.fv-ink-clip .mdl-ripple {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+
+.fv-ink-clip .mdl-ripple.is-animating {
+  transition: transform 300ms var(--fv-md1-enter), opacity 380ms var(--fv-md1-enter);
+}
+
+.fv-ink-clip .mdl-ripple.is-visible {
+  opacity: .17;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-fv-material] :where(.button-primary, .btn, [data-fv-raised]) {
+    transition: none;
+  }
+  .fv-ink-clip {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .fv-ink-clip {
+    display: none;
+  }
+}

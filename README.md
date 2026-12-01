@@ -4,25 +4,27 @@ A multilingual directory of browser tools and games.
 
 - [Cloudflare edition](https://fionviber.pages.dev/)
 
-Project launch URLs are selected during the build.
+The GitHub and Cloudflare editions publish separate project lists.
 
 ## Structure
 
 | File | Responsibility |
 | --- | --- |
-| `data/projects.json` | Project names, descriptions, guides and source links |
-| `data/platforms.json` | Hosting addresses and Cloudflare launch URLs |
+| `data/projects.json` | GitHub project names, descriptions, guides and launch links |
+| `data/platforms.json` | Hosting origins and the earlier Cloudflare URL mapping |
 | `src/messages.js` | English, Simplified Chinese and Traditional Chinese interface text |
 | `src/model.js` | Routes, language selection, search and URL construction |
 | `src/render.js` | Shared page and component templates |
 | `src/app.js` | Navigation, history, focus, preferences and search controls |
 | `src/motion.js` | Content entrance and reduced-motion preferences |
 | `styles.css` | Design tokens, components, motion and responsive layout |
-| `build.mjs` | Static HTML and hashed production assets for both hosts |
+| `cloudflare/catalog.js` | Cloudflare projects, launch URLs and translations |
+| `cloudflare/` | Cloudflare page templates, navigation, styles, fonts and controls |
+| `build.mjs` | Generates both editions in their own output folders |
 
 ## Build and test
 
-Use Node.js 22 or later:
+Use Node.js 22 or later. The test suite includes a production build.
 
 ```sh
 npm install
@@ -36,7 +38,7 @@ For the existing GitHub Pages root deployment, run `npm run sync:github` after b
 
 Edit the source files above rather than the generated HTML or minified assets. Hashed filenames prevent old browser caches from mixing releases.
 
-When adding a project, provide all three translations in `data/projects.json` and its Cloudflare URL in `data/platforms.json`. The build rejects incomplete records instead of silently linking a Cloudflare page back to GitHub Pages.
+For GitHub, edit `data/projects.json` and the files in `src/`. For Cloudflare, edit `cloudflare/catalog.js`, the scripts in `cloudflare/` and `cloudflare/collection.css`. Supply English, Simplified Chinese and Traditional Chinese text for each project. Each edition uses the launch URL in its own catalogue. The packaged controls, Material assets, base stylesheet and Source Han fonts for Cloudflare are in `cloudflare/assets/` with their notices. The previous hashed stylesheet remains available for cached pages.
 
 ## Navigation and motion
 

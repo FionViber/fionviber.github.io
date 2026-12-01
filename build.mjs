@@ -12,6 +12,7 @@ import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { resolveView, escapeHTML, renamedProjects } from "./src/model.js";
 import { renderPage } from "./src/render.js";
+import { buildCloudflare } from "./cloudflare/build.js";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const { build, transform } = createRequire(import.meta.url)("esbuild");
@@ -21,35 +22,34 @@ const catalog = JSON.parse(
 const platforms = JSON.parse(
   await readFile(new URL("data/platforms.json", import.meta.url)),
 );
-const ids = new Set();
-for (const project of catalog) {
-  assert(
-    /^[a-z0-9-]+$/.test(project.id) && !ids.has(project.id),
-    "Invalid or duplicate project ID",
-  );
-  ids.add(project.id);
-  for (const field of ["names", "descriptions", "tips"]) {
+function validateProjects(projects) {
+  const ids = new Set();
+  for (const project of projects) {
     assert(
-      project[field]?.length === 3 &&
-        project[field].every(
-          (value) => typeof value === "string" && value.trim(),
-        ),
-      `${project.id}: incomplete ${field}`,
+      /^[a-z0-9-]+$/.test(project.id) && !ids.has(project.id),
+      "Invalid or duplicate project ID",
+    );
+    ids.add(project.id);
+    for (const field of ["names", "descriptions", "tips"]) {
+      assert(
+        project[field]?.length === 3 &&
+          project[field].every(
+            (value) => typeof value === "string" && value.trim(),
+          ),
+        `${project.id}: incomplete ${field}`,
+      );
+    }
+    assert(
+      ["tool", "game"].includes(project.category),
+      `${project.id}: invalid category`,
+    );
+    assert(
+      new URL(project.url).protocol === "https:",
+      `${project.id}: invalid launch URL`,
     );
   }
-  assert(
-    ["tool", "game"].includes(project.category),
-    `${project.id}: invalid category`,
-  );
-  assert(
-    new URL(project.url).protocol === "https:",
-    `${project.id}: invalid launch URL`,
-  );
-  assert(
-    platforms.cloudflare.launchUrls[project.id],
-    `${project.id}: missing Cloudflare launch URL`,
-  );
 }
+validateProjects(catalog);
 const digest = (bytes) =>
   createHash("sha256").update(bytes).digest("hex").slice(0, 12);
 const routes = [
@@ -64,6 +64,10 @@ const routes = [
 ];
 
 for (const [platform, config] of Object.entries(platforms)) {
+  if (platform === "cloudflare") {
+    await buildCloudflare({ root, directory: root + "dist/cloudflare", baseUrl: config.baseUrl, validateProjects, writeAliases });
+    continue;
+  }
   const projects = catalog.map((p) => ({
     ...p,
     url: config.launchUrls?.[p.id] || p.url,
@@ -125,25 +129,7 @@ for (const [platform, config] of Object.entries(platforms)) {
     const html = `<!doctype html>\n<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${escapeHTML(view.id ? projects.find((p) => p.id === view.id)?.descriptions[0] || "Project directory" : "FionViber’s collection of browser tools and games.")}"><meta name="theme-color" content="#e6f0f8"><title>${escapeHTML(page.title)}</title><link rel="icon" href="${prefix}assets/favicon.svg"><link rel="stylesheet" href="${prefix}assets/${styleName}"><script type="module" src="${prefix}assets/${scriptName}"></script></head><body data-page="${view.page}" data-project="${view.id || ""}"><div id="app">${page.html}</div><noscript><p class="wrap">Project links work without JavaScript. Enable it for search and language selection.</p></noscript></body></html>\n`;
     await writeFile(directory + "/" + path, html);
   }
-  // Hosted redirects also work before the directory application loads.
-  const aliases = [];
-  for (const [oldId, id] of Object.entries(renamedProjects)) {
-    const destination = projects.find(project => project.id === id);
-    assert(destination, "Invalid project redirect");
-    const oldPages = [[`projects/${oldId}.html`, `./${id}.html`]];
-    if (platform === "github") {
-      const name = new URL(destination.url).pathname.split("/").filter(Boolean).at(-1);
-      const previousRepository = oldId === "webpp" ? "WebPP" : `XiaoHammer${name}`;
-      oldPages.push([`${previousRepository}/index.html`, destination.url]);
-    }
-    for (const [alias, target] of oldPages) {
-      const title = escapeHTML(destination.names[0]);
-      const html = `<!doctype html><html lang="en-GB"><meta charset="utf-8"><title>${title}</title><link rel="canonical" href="${target}"><script>location.replace(${JSON.stringify(target)}+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url=${target}"><a href="${target}">${title}</a></html>\n`;
-      await mkdir(directory + "/" + alias.split("/")[0], { recursive: true });
-      await writeFile(directory + "/" + alias, html);
-      aliases.push(alias);
-    }
-  }
+  const aliases = await writeAliases(platform, projects, directory);
   await writeFile(directory + "/.nojekyll", "");
   await writeFile(
     directory + "/build-manifest.json",
@@ -163,4 +149,27 @@ for (const [platform, config] of Object.entries(platforms)) {
   console.log(
     `${platform}: ${routes.length} pages; JS ${code.length} B, CSS ${Buffer.byteLength(css)} B`,
   );
+}
+
+async function writeAliases(platform, projects, directory) {
+  // Hosted redirects also work before the directory application loads.
+  const aliases = [];
+  for (const [oldId, id] of Object.entries(renamedProjects)) {
+    const destination = projects.find(project => project.id === id);
+    assert(destination, "Invalid project redirect");
+    const oldPages = [[`projects/${oldId}.html`, `./${id}.html`]];
+    if (platform === "github") {
+      const name = new URL(destination.url).pathname.split("/").filter(Boolean).at(-1);
+      const previousRepository = oldId === "webpp" ? "WebPP" : `XiaoHammer${name}`;
+      oldPages.push([`${previousRepository}/index.html`, destination.url]);
+    }
+    for (const [alias, target] of oldPages) {
+      const title = escapeHTML(destination.names[0]);
+      const html = `<!doctype html><html lang="en-GB"><meta charset="utf-8"><title>${title}</title><link rel="canonical" href="${target}"><script>location.replace(${JSON.stringify(target)}+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url=${target}"><a href="${target}">${title}</a></html>\n`;
+      await mkdir(directory + "/" + alias.split("/")[0], { recursive: true });
+      await writeFile(directory + "/" + alias, html);
+      aliases.push(alias);
+    }
+  }
+  return aliases;
 }

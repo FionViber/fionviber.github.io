@@ -1,0 +1,5 @@
+*.js text eol=lf
+*.css text eol=lf
+assets/** -text !eol
+assets/collection-controls.js -diff
+assets/fonts/*.woff2 binary
