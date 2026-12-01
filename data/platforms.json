@@ -5,8 +5,8 @@
   "cloudflare": {
     "baseUrl": "https://fionviber.pages.dev/",
     "launchUrls": {
-      "chinese-converter": "https://zacktools.pages.dev/ChineseConverter/",
-      "qr-code": "https://zacktools.pages.dev/QRCode/",
+      "chinese-converter": "https://xiaohammer-converter.pages.dev/",
+      "qr-code": "https://xiaohammer-qrcode.pages.dev/",
       "particlespace": "https://particlespace.pages.dev/",
       "randomkit": "https://randomkit-jgm.pages.dev/",
       "crowdlab": "https://crowdlab.pages.dev/",
