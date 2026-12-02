@@ -153,7 +153,7 @@ for (const [platform, config] of Object.entries(platforms)) {
 
 async function writeAliases(platform, projects, directory) {
   // Hosted redirects also work before the directory application loads.
-  const aliases = [];
+  const pages = [];
   for (const [oldId, id] of Object.entries(renamedProjects)) {
     const destination = projects.find(project => project.id === id);
     assert(destination, "Invalid project redirect");
@@ -164,12 +164,44 @@ async function writeAliases(platform, projects, directory) {
       oldPages.push([`${previousRepository}/index.html`, destination.url]);
     }
     for (const [alias, target] of oldPages) {
-      const title = escapeHTML(destination.names[0]);
-      const html = `<!doctype html><html lang="en-GB"><meta charset="utf-8"><title>${title}</title><link rel="canonical" href="${target}"><script>location.replace(${JSON.stringify(target)}+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url=${target}"><a href="${target}">${title}</a></html>\n`;
-      await mkdir(directory + "/" + alias.split("/")[0], { recursive: true });
-      await writeFile(directory + "/" + alias, html);
-      aliases.push(alias);
+      pages.push({ alias, target, name: destination.names[0] });
     }
   }
-  return aliases;
+  if (platform === "github") {
+    for (const id of platforms.github.retiredLaunches) {
+      const project = projects.find(project => project.id === id);
+      assert(project, `Unknown retired launch: ${id}`);
+      const previous = new URL(project.url);
+      assert.equal(previous.origin, new URL(platforms.github.baseUrl).origin);
+      assert.match(previous.pathname, /^\/[\w-]+\/$/);
+      const target = new URL(platforms.cloudflare.launchUrls[id]);
+      assert.equal(target.protocol, "https:");
+      pages.push({ alias: previous.pathname.slice(1) + "index.html", target: target.href, name: project.names[0] });
+    }
+  }
+  for (const { alias, target, name } of pages) {
+    const title = escapeHTML(name);
+    const href = escapeHTML(target);
+    const script = target.includes("?")
+      ? `(${replaceWithQueryDefaults.toString()})(${JSON.stringify(target)})`
+      : `location.replace(${JSON.stringify(target)}+location.search+location.hash)`;
+    const html = `<!doctype html><html lang="en-GB"><meta charset="utf-8"><title>${title}</title><link rel="canonical" href="${href}"><script>${script}</script><meta http-equiv="refresh" content="0;url=${href}"><a href="${href}">${title}</a></html>\n`;
+    await mkdir(directory + "/" + alias.split("/")[0], { recursive: true });
+    await writeFile(directory + "/" + alias, html);
+  }
+  return pages.map(page => page.alias);
+}
+
+// This function is embedded in redirect pages whose launch URL has default options.
+function replaceWithQueryDefaults(target) {
+  const destination = new URL(target);
+  if (location.search) {
+    const defaults = new URLSearchParams(destination.search);
+    destination.search = location.search;
+    for (const [name, value] of defaults) {
+      if (!destination.searchParams.has(name)) destination.searchParams.append(name, value);
+    }
+  }
+  destination.hash = location.hash;
+  location.replace(destination.href);
 }

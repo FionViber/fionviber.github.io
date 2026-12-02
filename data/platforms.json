@@ -1,6 +1,27 @@
 {
   "github": {
-    "baseUrl": "https://fionviber.github.io/"
+    "baseUrl": "https://fionviber.github.io/",
+    "retiredLaunches": [
+      "chinese-converter",
+      "qr-code",
+      "particlespace",
+      "randomkit",
+      "crowdlab",
+      "plancraft",
+      "text-counter",
+      "offline-translator",
+      "mypdf",
+      "webcs16",
+      "webtrad",
+      "webmc",
+      "webglyphica",
+      "gradient-descent",
+      "websdv",
+      "webtf",
+      "webmh",
+      "webpvz",
+      "websaltline"
+    ]
   },
   "cloudflare": {
     "baseUrl": "https://fionviber.pages.dev/",
